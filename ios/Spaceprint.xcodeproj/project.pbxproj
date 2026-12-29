@@ -1,0 +1,332 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		SP0001000000000000000001 /* SpaceprintApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000001 /* SpaceprintApp.swift */; };
+		SP0001000000000000000002 /* SpaceCapture.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000002 /* SpaceCapture.swift */; };
+		SP0001000000000000000003 /* SweepGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000003 /* SweepGenerator.swift */; };
+		SP0001000000000000000004 /* IRDeconvolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000004 /* IRDeconvolver.swift */; };
+		SP0001000000000000000005 /* AudioCaptureEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000005 /* AudioCaptureEngine.swift */; };
+		SP0001000000000000000006 /* AuditionPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000006 /* AuditionPlayer.swift */; };
+		SP0001000000000000000007 /* AbletonBeamer.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000007 /* AbletonBeamer.swift */; };
+		SP0001000000000000000008 /* SpaceLibraryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000008 /* SpaceLibraryStore.swift */; };
+		SP0001000000000000000009 /* SpaceprintTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000009 /* SpaceprintTheme.swift */; };
+		SP0001000000000000000010 /* RotaryKnob.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000010 /* RotaryKnob.swift */; };
+		SP0001000000000000000011 /* TopBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000011 /* TopBarView.swift */; };
+		SP0001000000000000000012 /* SpaceLibrarySidebar.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000012 /* SpaceLibrarySidebar.swift */; };
+		SP0001000000000000000013 /* AcousticScopeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000013 /* AcousticScopeView.swift */; };
+		SP0001000000000000000014 /* ControlDeckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000014 /* ControlDeckView.swift */; };
+		SP0001000000000000000015 /* CaptureSheetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000015 /* CaptureSheetView.swift */; };
+		SP0001000000000000000016 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = SP0002000000000000000016 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		SP0002000000000000000000 /* Spaceprint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Spaceprint.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		SP0002000000000000000001 /* SpaceprintApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceprintApp.swift; sourceTree = "<group>"; };
+		SP0002000000000000000002 /* SpaceCapture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceCapture.swift; sourceTree = "<group>"; };
+		SP0002000000000000000003 /* SweepGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SweepGenerator.swift; sourceTree = "<group>"; };
+		SP0002000000000000000004 /* IRDeconvolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IRDeconvolver.swift; sourceTree = "<group>"; };
+		SP0002000000000000000005 /* AudioCaptureEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioCaptureEngine.swift; sourceTree = "<group>"; };
+		SP0002000000000000000006 /* AuditionPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuditionPlayer.swift; sourceTree = "<group>"; };
+		SP0002000000000000000007 /* AbletonBeamer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AbletonBeamer.swift; sourceTree = "<group>"; };
+		SP0002000000000000000008 /* SpaceLibraryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLibraryStore.swift; sourceTree = "<group>"; };
+		SP0002000000000000000009 /* SpaceprintTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceprintTheme.swift; sourceTree = "<group>"; };
+		SP0002000000000000000010 /* RotaryKnob.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RotaryKnob.swift; sourceTree = "<group>"; };
+		SP0002000000000000000011 /* TopBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TopBarView.swift; sourceTree = "<group>"; };
+		SP0002000000000000000012 /* SpaceLibrarySidebar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpaceLibrarySidebar.swift; sourceTree = "<group>"; };
+		SP0002000000000000000013 /* AcousticScopeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcousticScopeView.swift; sourceTree = "<group>"; };
+		SP0002000000000000000014 /* ControlDeckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControlDeckView.swift; sourceTree = "<group>"; };
+		SP0002000000000000000015 /* CaptureSheetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureSheetView.swift; sourceTree = "<group>"; };
+		SP0002000000000000000016 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		SP0002000000000000000017 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		SP0003000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		SP0004000000000000000000 = {
+			isa = PBXGroup;
+			children = (
+				SP0004000000000000000001 /* Spaceprint */,
+				SP0004000000000000000009 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000001 /* Spaceprint */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000001 /* SpaceprintApp.swift */,
+				SP0002000000000000000017 /* Info.plist */,
+				SP0004000000000000000002 /* Models */,
+				SP0004000000000000000003 /* Audio */,
+				SP0004000000000000000004 /* Network */,
+				SP0004000000000000000005 /* Storage */,
+				SP0004000000000000000006 /* UI */,
+			);
+			path = Spaceprint;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000002 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000002 /* SpaceCapture.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000003 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000003 /* SweepGenerator.swift */,
+				SP0002000000000000000004 /* IRDeconvolver.swift */,
+				SP0002000000000000000005 /* AudioCaptureEngine.swift */,
+				SP0002000000000000000006 /* AuditionPlayer.swift */,
+			);
+			path = Audio;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000004 /* Network */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000007 /* AbletonBeamer.swift */,
+			);
+			path = Network;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000005 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000008 /* SpaceLibraryStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000006 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000009 /* SpaceprintTheme.swift */,
+				SP0002000000000000000010 /* RotaryKnob.swift */,
+				SP0002000000000000000011 /* TopBarView.swift */,
+				SP0002000000000000000012 /* SpaceLibrarySidebar.swift */,
+				SP0002000000000000000013 /* AcousticScopeView.swift */,
+				SP0002000000000000000014 /* ControlDeckView.swift */,
+				SP0002000000000000000015 /* CaptureSheetView.swift */,
+				SP0002000000000000000016 /* ContentView.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		SP0004000000000000000009 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				SP0002000000000000000000 /* Spaceprint.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		SP0005000000000000000001 /* Spaceprint */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = SP0008000000000000000002 /* Build configuration list for PBXNativeTarget "Spaceprint" */;
+			buildPhases = (
+				SP0006000000000000000001 /* Sources */,
+				SP0003000000000000000001 /* Frameworks */,
+				SP0006000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Spaceprint;
+			productName = Spaceprint;
+			productReference = SP0002000000000000000000 /* Spaceprint.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		SP0007000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					SP0005000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = SP0008000000000000000001 /* Build configuration list for PBXProject "Spaceprint" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = SP0004000000000000000000;
+			productRefGroup = SP0004000000000000000009 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				SP0005000000000000000001 /* Spaceprint */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		SP0006000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		SP0006000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				SP0001000000000000000001 /* SpaceprintApp.swift in Sources */,
+				SP0001000000000000000002 /* SpaceCapture.swift in Sources */,
+				SP0001000000000000000003 /* SweepGenerator.swift in Sources */,
+				SP0001000000000000000004 /* IRDeconvolver.swift in Sources */,
+				SP0001000000000000000005 /* AudioCaptureEngine.swift in Sources */,
+				SP0001000000000000000006 /* AuditionPlayer.swift in Sources */,
+				SP0001000000000000000007 /* AbletonBeamer.swift in Sources */,
+				SP0001000000000000000008 /* SpaceLibraryStore.swift in Sources */,
+				SP0001000000000000000009 /* SpaceprintTheme.swift in Sources */,
+				SP0001000000000000000010 /* RotaryKnob.swift in Sources */,
+				SP0001000000000000000011 /* TopBarView.swift in Sources */,
+				SP0001000000000000000012 /* SpaceLibrarySidebar.swift in Sources */,
+				SP0001000000000000000013 /* AcousticScopeView.swift in Sources */,
+				SP0001000000000000000014 /* ControlDeckView.swift in Sources */,
+				SP0001000000000000000015 /* CaptureSheetView.swift in Sources */,
+				SP0001000000000000000016 /* ContentView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		SP0009000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		SP0009000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		SP0009000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Spaceprint/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dominicknola.spaceprint;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		SP0009000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Spaceprint/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.dominicknola.spaceprint;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		SP0008000000000000000001 /* Build configuration list for PBXProject "Spaceprint" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				SP0009000000000000000001 /* Debug */,
+				SP0009000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		SP0008000000000000000002 /* Build configuration list for PBXNativeTarget "Spaceprint" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				SP0009000000000000000003 /* Debug */,
+				SP0009000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = SP0007000000000000000001 /* Project object */;
+}

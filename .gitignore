@@ -1,0 +1,20 @@
+# macOS & Xcode
+.DS_Store
+*.xcuserdata
+*.xcworkspace/xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Node / M4L
+m4l/node_modules/
+m4l/received_test_irs/
+
+# Python
+__pycache__/
+*.pyc
+
+# Local test artifacts
+*.tmp

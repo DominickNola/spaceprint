@@ -1,0 +1,15 @@
+{
+  "name": "spaceprint-m4l-receiver",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node for Max LAN receiver & Bonjour advertiser for Spaceprint iPad Impulse Response app",
+  "main": "server.js",
+  "scripts": {
+    "build:amxd": "node build_amxd.js",
+    "start": "node server.js",
+    "test": "node --test test/server.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT"
+}
