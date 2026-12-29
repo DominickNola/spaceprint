@@ -2,6 +2,8 @@
 
 **Tactile iPad Impulse Response Field Recorder & Ableton Live 12 / Max for Live Wireless Convolution Receiver**
 
+**Live Interactive Preview:** https://dominicknola.github.io/spaceprint/
+
 Capture real-world architectural spaces—courtyards, chapels, brick warehouses, stairwells, underpasses—with either your **iPad** or a **Roland R-05** field recorder, audition dry drums/synths/vocals inside the room on headphones right on location, and **beam 24-bit stereo `.wav` impulse responses over home Wi-Fi straight into Ableton Live 12**.
 
 No iCloud required: everything lives locally on your iPad and syncs directly to your Mac mini over LAN.

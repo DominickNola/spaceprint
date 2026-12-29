@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPACEPRINT — iPad Impulse Response Recorder &amp; Ableton Live 12 Receiver</title>
+  <meta name="description" content="Interactive tactile hardware preview of Spaceprint: capture real New Orleans acoustic spaces with iPad or Roland R-05 and beam 24-bit stereo impulse responses straight into Ableton Live 12." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="page-shell">
+    <!-- Top Editorial Header -->
+    <header class="site-header">
+      <div class="site-title-group">
+        <h1>
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+          SPACEPRINT
+        </h1>
+        <p class="site-subtitle">
+          Tactile iPad Impulse Response field recorder + Ableton Live 12 Max for Live wireless convolution receiver.
+          Tap <strong>SNARE</strong>, <strong>SYNTH</strong>, or <strong>VOCAL</strong> below to audition real Web Audio convolution through each New Orleans space.
+        </p>
+      </div>
+
+      <nav class="header-links" aria-label="Project links">
+        <a class="btn-link primary" href="https://github.com/DominickNola/spaceprint" target="_blank" rel="noopener">
+          View Repo on GitHub
+        </a>
+        <a class="btn-link" href="https://github.com/DominickNola/spaceprint/blob/main/docs/PROTOCOL.md" target="_blank" rel="noopener">
+          DSP &amp; Protocol Spec
+        </a>
+      </nav>
+    </header>
+
+    <!-- Interactive Spaceprint iPad Hardware UI -->
+    <section class="instrument-chassis" aria-label="Interactive Spaceprint iPad Interface">
+      <!-- Top Bar -->
+      <div class="app-topbar">
+        <div class="app-wordmark">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </span>
+          SPACEPRINT
+        </div>
+
+        <button id="inputModePill" class="input-pill" type="button" title="Toggle capture input mode">
+          <span id="inputModeText">R-05 SPLIT / IPAD STEREO</span>
+          <span class="led-strip" id="ledStrip" aria-hidden="true">
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+            <span class="led-dot"></span>
+          </span>
+        </button>
+
+        <div class="topbar-right">
+          <button id="beamBtn" class="beam-pill" type="button">
+            <span class="beam-dot"></span>
+            <span id="beamBtnText">BEAM TO ABLETON · MAC MINI</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Split View -->
+      <div class="app-main">
+        <!-- Left Sidebar: New Orleans Capture Library -->
+        <aside class="library-sidebar" aria-label="Capture Library">
+          <div class="sidebar-label">CAPTURE LIBRARY</div>
+          <ul class="space-list" id="spaceList"></ul>
+          <div class="sidebar-footer">
+            <span>NEW ORLEANS, LA</span>
+            <span id="spaceCount">4 SPACES</span>
+          </div>
+        </aside>
+
+        <!-- Center Acoustic Oscilloscope -->
+        <div class="scope-stage">
+          <div class="scope-telemetry">
+            <div>
+              <div class="rt60-readout">
+                <span class="lbl">RT60</span>
+                <span class="val" id="rt60Readout">1.84s</span>
+              </div>
+              <div class="predelay-row">
+                <span>PRE-DELAY <strong id="preDelayReadout">12ms</strong></span>
+                <span id="clockBadge" class="clock-pill">R-05 CLOCK LOCKED (+14.2 ppm)</span>
+              </div>
+            </div>
+
+            <div class="telemetry-right">
+              <span class="spec">48kHz / 24-BIT</span>
+              <span class="noise">
+                NOISE REJECT <span id="passesReadout">3x</span>
+                <span class="snr" id="snrReadout">SNR 68dB</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="scope-canvas-wrap">
+            <canvas id="scopeCanvas" aria-label="Impulse response waveform and logarithmic decay envelope"></canvas>
+          </div>
+
+          <div class="time-axis" aria-hidden="true">
+            <span>0ms</span>
+            <span>100ms</span>
+            <span>250ms</span>
+            <span>500ms</span>
+            <span>1.0s</span>
+            <span>1.5s</span>
+            <span>2.0s</span>
+          </div>
+
+          <div class="overview-bar">
+            <canvas id="overviewCanvas"></canvas>
+            <div id="sweepOverlay" class="sweep-status-overlay">EMITTING 3x LOG SINE SWEEP...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Tactile Hardware Control Deck -->
+      <div class="control-deck">
+        <div class="mode-switch" role="tablist" aria-label="Capture mode">
+          <button class="mode-btn active" data-mode="SWEEP" type="button">SWEEP</button>
+          <button class="mode-btn" data-mode="R-05 IMPORT" type="button">R-05 IMPORT</button>
+          <button class="mode-btn" data-mode="TRANSIENT" type="button">TRANSIENT</button>
+        </div>
+
+        <div class="knob-bank" aria-label="Impulse response shaping controls">
+          <div class="knob-unit" data-param="trim" data-min="-12" data-max="12" data-default="0" data-value="0">
+            <span class="knob-label">TRIM</span>
+            <div class="knob-dial" tabindex="0" role="slider" aria-label="Trim gain in dB">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="knob-value" id="val-trim">0.0 dB</span>
+          </div>
+
+          <div class="knob-unit" data-param="tailClean" data-min="0" data-max="100" data-default="45" data-value="45">
+            <span class="knob-label">TAIL CLEAN</span>
+            <div class="knob-dial" tabindex="0" role="slider" aria-label="Tail noise cleanup percent">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="knob-value" id="val-tailClean">45%</span>
+          </div>
+
+          <div class="knob-unit" data-param="tiltEQ" data-min="-6" data-max="6" data-default="0" data-value="0">
+            <span class="knob-label">TILT EQ</span>
+            <div class="knob-dial" tabindex="0" role="slider" aria-label="Tilt EQ warmth or brightness">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="knob-value" id="val-tiltEQ">0.0 dB</span>
+          </div>
+
+          <div class="knob-unit" data-param="width" data-min="0" data-max="200" data-default="100" data-value="100">
+            <span class="knob-label">WIDTH</span>
+            <div class="knob-dial" tabindex="0" role="slider" aria-label="Stereo width percent">
+              <div class="knob-indicator"></div>
+            </div>
+            <span class="knob-value" id="val-width">100%</span>
+          </div>
+        </div>
+
+        <div class="capture-well">
+          <button id="captureBtn" class="capture-btn" type="button">
+            <span class="capture-dot"></span>
+            <span id="captureBtnLabel">CAPTURE /<br />SWEEP</span>
+          </button>
+        </div>
+
+        <div class="audition-pads" aria-label="Headphone audition stimuli">
+          <button class="audition-btn" data-stim="snare" type="button">
+            <span>&#x25C9;</span>
+            <span>SNARE</span>
+          </button>
+          <button class="audition-btn" data-stim="synth" type="button">
+            <span>&#x223F;</span>
+            <span>SYNTH</span>
+          </button>
+          <button class="audition-btn" data-stim="vocal" type="button">
+            <span>&#x25CE;</span>
+            <span>VOCAL</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Companion Ableton Live 12 Max for Live Receiver Preview -->
+    <section class="section-block" aria-label="Ableton Live 12 Receiver Preview">
+      <div class="section-heading">
+        <h2>Ableton Live 12 · Max for Live Receiver (<code>Spaceprint Receiver.amxd</code>)</h2>
+        <p>Click <strong>BEAM TO ABLETON</strong> above to watch an IR hot-load into the device below. Adjust Mix or Mono Check live during auditioning.</p>
+      </div>
+
+      <div class="ableton-rack">
+        <div id="m4lDevice" class="m4l-device">
+          <div class="m4l-header">
+            <span class="m4l-brand">SPACEPRINT</span>
+            <span class="m4l-live-pill">● LIVE · 192.168.1.42:9742</span>
+            <span id="m4lSpaceLbl" class="m4l-space-lbl">French Quarter Courtyard · 1.84s</span>
+          </div>
+
+          <div class="m4l-body">
+            <div class="m4l-wave-box">
+              <canvas id="m4lWaveCanvas"></canvas>
+            </div>
+            <div class="m4l-controls-box">
+              <div class="m4l-slider-row">
+                <label for="m4lMix">DRY / WET</label>
+                <input id="m4lMix" type="range" min="0" max="100" value="48" />
+                <span id="m4lMixVal">48%</span>
+              </div>
+              <div class="m4l-slider-row">
+                <label for="m4lDamp">HI DAMP</label>
+                <input id="m4lDamp" type="range" min="800" max="18000" step="200" value="14000" />
+                <span id="m4lDampVal">14.0k</span>
+              </div>
+              <div class="m4l-actions">
+                <button id="m4lMonoBtn" class="m4l-toggle" type="button">MONO CHK</button>
+                <span class="m4l-path">User Library / Spaceprint IRs</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Field Capture Architecture -->
+    <section class="section-block" aria-label="Roland R-05 and Ableton Workflow">
+      <div class="section-heading">
+        <h2>Field-to-Track Architecture</h2>
+        <p>Zero iCloud. Zero npm dependencies inside Max for Live. Built for noisy real-world spaces.</p>
+      </div>
+
+      <div class="workflow-grid">
+        <article class="workflow-card">
+          <div class="workflow-step">01 · ROLAND R-05 SPLIT RIG</div>
+          <h3>Real Distance, Zero Clock Smear</h3>
+          <p>
+            Set the iPad across the courtyard playing pilot-synced sweeps while your <code>Roland R-05</code> records
+            24-bit/48 kHz omni stereo 20 ft away. Dual pilot chirps measure crystal drift to sub-2 ppm and cubic-resample before deconvolution.
+          </p>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-step">02 · 3× MEDIAN NOISE REJECTION</div>
+          <h3>Clean Urban Tails</h3>
+          <p>
+            Three back-to-back Farina log sweeps combined via sample-wise median reject passing traffic, voices, and horns
+            (<strong>85.7× cleaner</strong> than averaging), followed by per-band noise-floor tail rolloff.
+          </p>
+        </article>
+
+        <article class="workflow-card">
+          <div class="workflow-step">03 · BONJOUR LAN BEAM</div>
+          <h3>Instant Load in Ableton 12</h3>
+          <p>
+            <code>Spaceprint Receiver.amxd</code> advertises <code>_spaceprint._tcp</code> via native macOS <code>dns-sd</code>,
+            hot-loads <code>multiconvolve~</code> live on your track, and archives every <code>.wav</code> for Hybrid Reverb.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>SPACEPRINT v1.0 · SwiftUI + Accelerate vDSP + Ableton Live 12 Max for Live</span>
+      <a href="https://github.com/DominickNola/spaceprint" target="_blank" rel="noopener">github.com/DominickNola/spaceprint</a>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
