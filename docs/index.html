@@ -79,8 +79,10 @@
           <div class="sidebar-label">CAPTURE LIBRARY</div>
           <ul class="space-list" id="spaceList"></ul>
           <div class="sidebar-footer">
-            <span>NEW ORLEANS, LA</span>
-            <span id="spaceCount">4 SPACES</span>
+            <button id="importIrBtn" class="sidebar-import-btn" type="button" title="Load any WAV/MP3/M4A as an Impulse Response (e.g. R-05 recording or cicadas!)">
+              <span>+ IMPORT WAV AS IR</span>
+            </button>
+            <input id="importIrInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff" hidden />
           </div>
         </aside>
 
@@ -177,19 +179,31 @@
           </button>
         </div>
 
-        <div class="audition-pads" aria-label="Headphone audition stimuli">
-          <button class="audition-btn" data-stim="snare" type="button">
-            <span>&#x25C9;</span>
-            <span>SNARE</span>
-          </button>
-          <button class="audition-btn" data-stim="synth" type="button">
-            <span>&#x223F;</span>
-            <span>SYNTH</span>
-          </button>
-          <button class="audition-btn" data-stim="vocal" type="button">
-            <span>&#x25CE;</span>
-            <span>VOCAL</span>
-          </button>
+        <div class="audition-cluster" aria-label="Headphone audition stimuli">
+          <div class="audition-pads">
+            <button class="audition-btn" data-stim="snare" type="button">
+              <span>&#x25C9;</span>
+              <span>SNARE</span>
+            </button>
+            <button class="audition-btn" data-stim="synth" type="button">
+              <span>&#x223F;</span>
+              <span>SYNTH</span>
+            </button>
+            <button class="audition-btn" data-stim="vocal" type="button">
+              <span>&#x25CE;</span>
+              <span>VOCAL</span>
+            </button>
+            <button id="customSourceBtn" class="audition-btn custom-pad" data-stim="custom" type="button" title="Load your own audio file (e.g. City Park cicadas) to convolve live">
+              <span id="customSourceIcon">+</span>
+              <span id="customSourceLabel">YOUR WAV</span>
+            </button>
+            <input id="customSourceInput" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff" hidden />
+          </div>
+          <div class="audition-tools">
+            <button id="loopToggleBtn" class="mini-pill-btn active" type="button" title="Loop custom audio source while switching spaces & twisting knobs">LOOP: ON</button>
+            <button id="swapSourceBtn" class="mini-pill-btn" type="button" hidden>CHANGE FILE</button>
+            <button id="stopAudioBtn" class="mini-pill-btn" type="button" hidden>STOP</button>
+          </div>
         </div>
       </div>
     </section>

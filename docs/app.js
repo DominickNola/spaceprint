@@ -2,7 +2,7 @@
   'use strict';
 
   // =========================================================================
-  // NEW ORLEANS ARCHITECTURAL SPACE PRESETS
+  // NEW ORLEANS ARCHITECTURAL SPACE PRESETS (+ USER IMPORTED IRs)
   // =========================================================================
   const SPACES = [
     {
@@ -19,6 +19,7 @@
       brightness: 0.62,
       density: 0.78,
       seed: 101,
+      customAudio: null,
     },
     {
       id: 'warehouse',
@@ -34,6 +35,7 @@
       brightness: 0.48,
       density: 0.92,
       seed: 202,
+      customAudio: null,
     },
     {
       id: 'stairwell',
@@ -49,6 +51,7 @@
       brightness: 0.82,
       density: 0.66,
       seed: 303,
+      customAudio: null,
     },
     {
       id: 'underpass',
@@ -64,6 +67,7 @@
       brightness: 0.54,
       density: 0.85,
       seed: 404,
+      customAudio: null,
     },
   ];
 
@@ -86,7 +90,12 @@
     },
     isRunningSweep: false,
     activeStimulus: null,
+    loopCustom: true,
+    customSource: null, // { name, buffer: AudioBuffer }
   };
+
+  // Active live audio graph handles (so Mix / Hi Damp / Space switching morph live!)
+  let activePlayback = null; // { src, convolver, hiDamp, dryGain, wetGain, timer }
 
   // DOM References
   const spaceListEl = document.getElementById('spaceList');
@@ -108,6 +117,16 @@
   const toastEl = document.getElementById('toast');
   const ledDots = Array.from(document.querySelectorAll('#ledStrip .led-dot'));
 
+  const customSourceBtn = document.getElementById('customSourceBtn');
+  const customSourceIcon = document.getElementById('customSourceIcon');
+  const customSourceLabel = document.getElementById('customSourceLabel');
+  const customSourceInput = document.getElementById('customSourceInput');
+  const loopToggleBtn = document.getElementById('loopToggleBtn');
+  const swapSourceBtn = document.getElementById('swapSourceBtn');
+  const stopAudioBtn = document.getElementById('stopAudioBtn');
+  const importIrBtn = document.getElementById('importIrBtn');
+  const importIrInput = document.getElementById('importIrInput');
+
   // Deterministic PRNG for realistic stereo acoustic IR synthesis
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -120,8 +139,69 @@
     };
   }
 
-  // Generate stereo Float32Arrays for a space + current shaping params
-  function synthesizeSpaceIR(space, sampleRate, shaping) {
+  // Apply Trim, Tail Clean, Tilt EQ, and M/S Stereo Width to any stereo Float32 pair
+  function shapeStereoIR(rawL, rawR, sampleRate, shaping) {
+    const n = Math.min(rawL.length, rawR.length);
+    const left = new Float32Array(n);
+    const right = new Float32Array(n);
+
+    const cleanStrength = shaping.tailClean / 100;
+    const tiltSlope = shaping.tiltEQ / 6; // -1..+1
+    const lpAlpha = 1 - Math.exp((-2 * Math.PI * 1000) / sampleRate);
+    const hiGain = Math.pow(10, (tiltSlope * 3) / 20);
+    const loGain = Math.pow(10, (-tiltSlope * 3) / 20);
+    const widthMult = shaping.width / 100;
+    const gainMult = Math.pow(10, shaping.trim / 20);
+
+    let lpL = 0;
+    let lpR = 0;
+    let peak = 1e-6;
+
+    for (let i = 0; i < n; i++) {
+      const frac = i / Math.max(1, n - 1);
+      // Gentle progressive tail clean envelope (preserves first 40ms early reflections)
+      const tailEnv = i < sampleRate * 0.04 ? 1.0 : Math.exp(-frac * cleanStrength * 1.45);
+
+      let sL = rawL[i] * tailEnv;
+      let sR = rawR[i] * tailEnv;
+
+      if (Math.abs(tiltSlope) > 0.01) {
+        lpL += lpAlpha * (sL - lpL);
+        lpR += lpAlpha * (sR - lpR);
+        sL = lpL * loGain + (sL - lpL) * hiGain;
+        sR = lpR * loGain + (sR - lpR) * hiGain;
+      }
+
+      const mid = 0.5 * (sL + sR);
+      const side = 0.5 * (sL - sR) * widthMult;
+      const oL = mid + side;
+      const oR = mid - side;
+      left[i] = oL;
+      right[i] = oR;
+      const absMax = Math.max(Math.abs(oL), Math.abs(oR));
+      if (absMax > peak) peak = absMax;
+    }
+
+    const norm = Math.min(3.0, (0.9 * gainMult) / peak);
+    const fadeLen = Math.min(Math.floor(0.03 * sampleRate), Math.floor(n / 4));
+    for (let i = 0; i < n; i++) {
+      let f = 1.0;
+      if (i >= n - fadeLen && fadeLen > 0) {
+        f = 0.5 * (1 + Math.cos((Math.PI * (i - (n - fadeLen))) / fadeLen));
+      }
+      left[i] = Math.max(-1, Math.min(1, left[i] * norm * f));
+      right[i] = Math.max(-1, Math.min(1, right[i] * norm * f));
+    }
+
+    return { left, right, sampleRate };
+  }
+
+  // Generate stereo Float32Arrays for either a synthetic NOLA space OR an imported user WAV IR
+  function buildSpaceIR(space, sampleRate, shaping) {
+    if (space.customAudio) {
+      return shapeStereoIR(space.customAudio.left, space.customAudio.right, space.customAudio.sampleRate, shaping);
+    }
+
     const dur = Math.min(3.8, Math.max(1.2, space.rt60 * 1.1));
     const n = Math.floor(dur * sampleRate);
     const left = new Float32Array(n);
@@ -131,10 +211,7 @@
     const rngR = mulberry32(space.seed * 31 + 7);
     const preSamples = Math.floor((space.preDelayMs / 1000) * sampleRate);
     const tau = space.rt60 / Math.log(1000);
-    const cleanFactor = 1.0 + (shaping.tailClean / 100) * 0.45;
-    const tiltSlope = shaping.tiltEQ / 6; // -1..+1
 
-    // Direct impulse + distinct early architectural reflections
     left[0] = 0.92;
     right[0] = 0.92;
     for (let r = 1; r <= 7; r++) {
@@ -149,33 +226,22 @@
     let lpR = 0;
     for (let i = preSamples; i < n; i++) {
       const t = (i - preSamples) / sampleRate;
-      const env = Math.exp((-t * cleanFactor) / tau);
+      const env = Math.exp(-t / tau);
       const wL = rngL() * 2 - 1;
       const wR = rngR() * 2 - 1;
-      const baseBright = Math.max(0.08, Math.min(0.95, space.brightness + tiltSlope * 0.25));
-      const alpha = Math.max(0.05, baseBright * Math.exp(-t * (1.2 - tiltSlope * 0.3)));
+      const alpha = Math.max(0.05, space.brightness * Math.exp(-t * 1.15));
       lpL += alpha * (wL - lpL);
       lpR += alpha * (wR - lpR);
       left[i] += lpL * env * 0.42 * space.density;
       right[i] += lpR * env * 0.42 * space.density;
     }
 
-    // Mid/Side stereo width & trim gain
-    const widthMult = shaping.width / 100;
-    const gainMult = Math.pow(10, shaping.trim / 20);
-    for (let i = 0; i < n; i++) {
-      const mid = 0.5 * (left[i] + right[i]);
-      const side = 0.5 * (left[i] - right[i]) * widthMult;
-      left[i] = Math.max(-1, Math.min(1, (mid + side) * gainMult));
-      right[i] = Math.max(-1, Math.min(1, (mid - side) * gainMult));
-    }
-
-    return { left, right, sampleRate };
+    return shapeStereoIR(left, right, sampleRate, shaping);
   }
 
   // Downsample preview + Schroeder curve for fast canvas rendering
   function computeVisualData(space, shaping) {
-    const ir = synthesizeSpaceIR(space, 12000, shaping);
+    const ir = buildSpaceIR(space, 12000, shaping);
     const bins = 240;
     const step = Math.max(1, Math.floor(ir.left.length / bins));
     const wave = new Float32Array(bins);
@@ -190,20 +256,59 @@
       wave[b] = peak;
     }
 
+    // Real Schroeder backward integration on the downsampled energy
     const curveBins = 100;
     const curveDB = new Float32Array(curveBins);
-    const cleanBias = (shaping.tailClean / 100) * 10;
-    for (let i = 0; i < curveBins; i++) {
-      const frac = i / (curveBins - 1);
-      const t = frac * 2.2;
-      const db = Math.max(-60, -(60 / space.rt60) * t * (0.72 + (shaping.tailClean / 100) * 0.28) - cleanBias * frac * 0.5);
-      curveDB[i] = db;
+    let total = 1e-12;
+    const binE = new Float64Array(curveBins);
+    const eStep = Math.max(1, Math.floor(ir.left.length / curveBins));
+    for (let b = 0; b < curveBins; b++) {
+      let sum = 0;
+      const start = b * eStep;
+      const end = Math.min(ir.left.length, start + eStep);
+      for (let i = start; i < end; i++) {
+        sum += 0.5 * (ir.left[i] * ir.left[i] + ir.right[i] * ir.right[i]);
+      }
+      binE[b] = sum;
+      total += sum;
+    }
+    let acc = 0;
+    for (let b = curveBins - 1; b >= 0; b--) {
+      acc += binE[b];
+      curveDB[b] = Math.max(-60, 10 * Math.log10(Math.max(acc / total, 1e-12)));
     }
     return { wave, curveDB };
   }
 
+  function estimateRT60FromBuffers(left, right, sr) {
+    const n = Math.min(left.length, right.length);
+    let total = 1e-12;
+    const energy = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const e = 0.5 * (left[i] * left[i] + right[i] * right[i]);
+      energy[i] = e;
+      total += e;
+    }
+    let acc = 0;
+    let i5 = 0;
+    let i25 = n - 1;
+    const db = new Float32Array(n);
+    for (let i = n - 1; i >= 0; i--) {
+      acc += energy[i];
+      db[i] = 10 * Math.log10(Math.max(acc / total, 1e-12));
+    }
+    for (let i = 0; i < n; i++) {
+      if (db[i] <= -5) { i5 = i; break; }
+    }
+    for (let i = i5; i < n; i++) {
+      if (db[i] <= -25) { i25 = i; break; }
+    }
+    if (i25 <= i5) return Math.max(0.2, n / sr);
+    return Math.min(10, Math.max(0.2, ((i25 - i5) / sr) * 3));
+  }
+
   // =========================================================================
-  // CANVAS RENDERERS (Dot-Grid Scope, Mini Timeline, M4L Orange Waveform)
+  // CANVAS RENDERERS
   // =========================================================================
   function fitCanvas(canvas) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -223,7 +328,6 @@
     const space = SPACES[state.activeSpaceIdx];
     const { wave, curveDB } = computeVisualData(space, state.shaping);
 
-    // 1. Main Scope
     const { ctx, w, h } = fitCanvas(scopeCanvas);
     ctx.clearRect(0, 0, w, h);
 
@@ -231,7 +335,6 @@
     const onsetX = w * 0.05;
     const spanW = w - onsetX - 42;
 
-    // Horizontal dB gridlines + labels
     const dbLabels = ['-0dB', '-12dB', '-24dB', '-36dB', '-48dB', '-60dB'];
     ctx.font = '10px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
@@ -250,7 +353,6 @@
       ctx.fillText(dbLabels[r], w - 6, y);
     }
 
-    // Vertical time divisions
     for (let c = 1; c < 7; c++) {
       const x = onsetX + (c / 7) * spanW;
       ctx.strokeStyle = 'rgba(210, 209, 201, 0.6)';
@@ -260,7 +362,6 @@
       ctx.stroke();
     }
 
-    // Teal Schroeder Decay Envelope + Fill
     const topY = 14;
     ctx.beginPath();
     ctx.moveTo(0, topY);
@@ -288,7 +389,6 @@
     ctx.lineWidth = 1.7;
     ctx.stroke();
 
-    // Safety-Orange Waveform
     ctx.strokeStyle = '#f2541b';
     ctx.lineWidth = 1.35;
     ctx.beginPath();
@@ -304,7 +404,6 @@
     }
     ctx.stroke();
 
-    // 2. Mini Overview Bar
     const ov = fitCanvas(overviewCanvas);
     ov.ctx.clearRect(0, 0, ov.w, ov.h);
     const bars = 110;
@@ -345,7 +444,7 @@
   }
 
   // =========================================================================
-  // REAL WEB AUDIO API CONVOLUTION AUDITION ENGINE
+  // REAL WEB AUDIO API CONVOLUTION AUDITION ENGINE (Live Morphing!)
   // =========================================================================
   let audioCtx = null;
 
@@ -358,6 +457,48 @@
       audioCtx.resume();
     }
     return audioCtx;
+  }
+
+  function makeActiveConvolverBuffer(ctx) {
+    const space = SPACES[state.activeSpaceIdx];
+    const effectiveShaping = {
+      ...state.shaping,
+      width: state.m4l.monoCheck ? 0 : state.shaping.width,
+    };
+    const ir = buildSpaceIR(space, ctx.sampleRate, effectiveShaping);
+    const irBuf = ctx.createBuffer(2, ir.left.length, ir.sampleRate);
+    irBuf.copyToChannel(ir.left, 0);
+    irBuf.copyToChannel(ir.right, 1);
+    return irBuf;
+  }
+
+  function stopActivePlayback() {
+    if (!activePlayback) return;
+    try { activePlayback.src.stop(); } catch (_) {}
+    if (activePlayback.timer) clearTimeout(activePlayback.timer);
+    activePlayback = null;
+    state.activeStimulus = null;
+    stopAudioBtn.hidden = true;
+    updateAuditionPads();
+  }
+
+  function updateLiveMixAndFilter() {
+    if (!activePlayback || !audioCtx) return;
+    const wetRatio = state.m4l.mix / 100;
+    const t = audioCtx.currentTime;
+    activePlayback.dryGain.gain.setTargetAtTime((1 - wetRatio * 0.55) * 0.72, t, 0.02);
+    activePlayback.wetGain.gain.setTargetAtTime(wetRatio * 0.95, t, 0.02);
+    activePlayback.hiDamp.frequency.setTargetAtTime(state.m4l.hiDamp, t, 0.02);
+  }
+
+  let irRefreshTimer = null;
+  function refreshLiveConvolverIR() {
+    if (!activePlayback || !audioCtx) return;
+    clearTimeout(irRefreshTimer);
+    irRefreshTimer = setTimeout(() => {
+      if (!activePlayback || !audioCtx) return;
+      activePlayback.convolver.buffer = makeActiveConvolverBuffer(audioCtx);
+    }, 65);
   }
 
   function buildDryStimulusBuffer(ctx, kind) {
@@ -381,7 +522,7 @@
       const n = Math.floor(0.65 * sr);
       const buf = ctx.createBuffer(1, n, sr);
       const ch = buf.getChannelData(0);
-      const freqs = [261.63, 311.13, 392.0, 466.16, 587.33]; // Cm9 Rhodes stab
+      const freqs = [261.63, 311.13, 392.0, 466.16, 587.33];
       for (let i = 0; i < n; i++) {
         const t = i / sr;
         const attack = Math.min(1, t / 0.008);
@@ -395,7 +536,6 @@
       return buf;
     }
 
-    // Vocal formant phrase
     const n = Math.floor(0.75 * sr);
     const buf = ctx.createBuffer(1, n, sr);
     const ch = buf.getChannelData(0);
@@ -426,24 +566,28 @@
   }
 
   function playAudition(kind) {
+    if (kind === 'custom') {
+      if (!state.customSource) {
+        customSourceInput.click();
+        return;
+      }
+      if (state.activeStimulus === 'custom' && activePlayback) {
+        stopActivePlayback();
+        return;
+      }
+    }
+
+    stopActivePlayback();
+
     const ctx = getAudioContext();
     const space = SPACES[state.activeSpaceIdx];
-    const effectiveShaping = {
-      ...state.shaping,
-      width: state.m4l.monoCheck ? 0 : state.shaping.width,
-    };
-
-    const ir = synthesizeSpaceIR(space, ctx.sampleRate, effectiveShaping);
-    const irBuf = ctx.createBuffer(2, ir.left.length, ctx.sampleRate);
-    irBuf.copyToChannel(ir.left, 0);
-    irBuf.copyToChannel(ir.right, 1);
-
     const src = ctx.createBufferSource();
-    src.buffer = buildDryStimulusBuffer(ctx, kind);
+    src.buffer = kind === 'custom' ? state.customSource.buffer : buildDryStimulusBuffer(ctx, kind);
+    src.loop = kind === 'custom' && state.loopCustom;
 
     const convolver = ctx.createConvolver();
     convolver.normalize = true;
-    convolver.buffer = irBuf;
+    convolver.buffer = makeActiveConvolverBuffer(ctx);
 
     const hiDamp = ctx.createBiquadFilter();
     hiDamp.type = 'lowpass';
@@ -459,17 +603,93 @@
     src.connect(convolver).connect(hiDamp).connect(wetGain).connect(ctx.destination);
     src.start();
 
-    // Highlight active pad & animate LED meter
     state.activeStimulus = kind;
+    stopAudioBtn.hidden = false;
     updateAuditionPads();
-    animateMeter(Math.min(1800, space.rt60 * 650));
 
-    window.setTimeout(() => {
-      if (state.activeStimulus === kind) {
-        state.activeStimulus = null;
-        updateAuditionPads();
-      }
-    }, Math.min(2200, space.rt60 * 800 + 350));
+    const estDurationMs = src.loop
+      ? 600000
+      : Math.min(20000, (src.buffer.duration + space.rt60) * 1000 + 350);
+
+    animateMeter(src.loop ? 600000 : Math.min(2400, estDurationMs));
+
+    const timer = src.loop
+      ? null
+      : window.setTimeout(() => {
+          if (activePlayback && activePlayback.src === src) {
+            stopActivePlayback();
+          }
+        }, estDurationMs);
+
+    activePlayback = { src, convolver, hiDamp, dryGain, wetGain, timer };
+  }
+
+  // =========================================================================
+  // LOCAL FILE DECODERS (Custom Audition Source + Custom WAV IR Import)
+  // =========================================================================
+  async function loadCustomSourceFile(file) {
+    try {
+      const ctx = getAudioContext();
+      const arr = await file.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arr);
+      const shortName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      state.customSource = { name: shortName || 'CUSTOM', buffer: decoded };
+      customSourceBtn.classList.add('loaded');
+      customSourceIcon.textContent = '▶';
+      customSourceLabel.textContent = shortName.slice(0, 9).toUpperCase();
+      swapSourceBtn.hidden = false;
+      showToast(`Loaded "${shortName}" (${decoded.duration.toFixed(1)}s) — playing through ${SPACES[state.activeSpaceIdx].name}`);
+      playAudition('custom');
+    } catch (err) {
+      showToast(`Could not decode audio: ${err.message || 'unsupported format'}`);
+    }
+  }
+
+  async function loadCustomIRFile(file) {
+    try {
+      const ctx = getAudioContext();
+      const arr = await file.arrayBuffer();
+      const decoded = await ctx.decodeAudioData(arr);
+      const sr = decoded.sampleRate;
+      // Cap IR length at 5.0 seconds so browser convolution stays instant
+      const maxFrames = Math.min(decoded.length, Math.floor(sr * 5.0));
+      const left = decoded.getChannelData(0).slice(0, maxFrames);
+      const right = decoded.numberOfChannels >= 2
+        ? decoded.getChannelData(1).slice(0, maxFrames)
+        : left.slice();
+
+      const cleanName = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim() || 'Custom IR';
+      const rt60 = estimateRT60FromBuffers(left, right, sr);
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const newSpace = {
+        id: `custom-${Date.now()}`,
+        name: cleanName,
+        rt60,
+        preDelayMs: 4,
+        snr: 72,
+        passes: 1,
+        time: timeStr,
+        mode: 'CUSTOM WAV',
+        clockDrift: 'LOCAL WAV IR',
+        thumb: null,
+        brightness: 0.65,
+        density: 1.0,
+        seed: 999,
+        customAudio: { left, right, sampleRate: sr },
+      };
+
+      SPACES.unshift(newSpace);
+      state.activeSpaceIdx = 0;
+      renderSpaceList();
+      updateTelemetry();
+      renderScope();
+      refreshLiveConvolverIR();
+      showToast(`Loaded "${cleanName}" as Impulse Response (${(maxFrames / sr).toFixed(2)}s)`);
+    } catch (err) {
+      showToast(`Could not decode IR file: ${err.message || 'unsupported format'}`);
+    }
   }
 
   function playDemoSweep() {
@@ -534,12 +754,12 @@
     const start = performance.now();
     meterTimer = setInterval(() => {
       const elapsed = performance.now() - start;
-      if (elapsed > durationMs) {
+      if (elapsed > durationMs || (!state.activeStimulus && !state.isRunningSweep)) {
         clearInterval(meterTimer);
         ledDots.forEach((d) => d.classList.remove('on', 'hot'));
         return;
       }
-      const decay = 1 - elapsed / durationMs;
+      const decay = durationMs > 10000 ? 0.85 : 1 - elapsed / durationMs;
       const lit = Math.round((0.35 + Math.random() * 0.65) * decay * ledDots.length);
       ledDots.forEach((d, idx) => {
         d.classList.toggle('on', idx < lit && idx < 6);
@@ -555,7 +775,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('visible');
     clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => toastEl.classList.remove('visible'), 2500);
+    showToast._t = setTimeout(() => toastEl.classList.remove('visible'), 2800);
   }
 
   function renderSpaceList() {
@@ -565,8 +785,12 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `space-item${idx === state.activeSpaceIdx ? ' active' : ''}`;
+      const thumbMarkup = sp.thumb
+        ? `<img class="space-thumb" src="${sp.thumb}" alt="${sp.name}" loading="lazy" />`
+        : `<span class="space-thumb-custom">WAV<br/>IR</span>`;
+
       btn.innerHTML = `
-        <img class="space-thumb" src="${sp.thumb}" alt="${sp.name}" loading="lazy" />
+        ${thumbMarkup}
         <span class="space-meta">
           <span class="space-name">${sp.name}</span>
           <span class="space-sub">
@@ -580,6 +804,7 @@
         updateTelemetry();
         renderSpaceList();
         renderScope();
+        refreshLiveConvolverIR();
       });
       li.appendChild(btn);
       spaceListEl.appendChild(li);
@@ -594,7 +819,7 @@
     snrEl.textContent = `SNR ${sp.snr}dB`;
     if (sp.clockDrift) {
       clockBadgeEl.style.display = 'inline-block';
-      clockBadgeEl.textContent = `R-05 CLOCK LOCKED (${sp.clockDrift})`;
+      clockBadgeEl.textContent = sp.customAudio ? sp.clockDrift : `R-05 CLOCK LOCKED (${sp.clockDrift})`;
     } else {
       clockBadgeEl.style.display = 'none';
     }
@@ -604,6 +829,9 @@
     document.querySelectorAll('.audition-btn').forEach((btn) => {
       btn.classList.toggle('playing', btn.dataset.stim === state.activeStimulus);
     });
+    if (state.customSource) {
+      customSourceIcon.textContent = state.activeStimulus === 'custom' ? '■' : '▶';
+    }
   }
 
   function formatKnob(param, val) {
@@ -635,6 +863,7 @@
         if (state.activeSpaceIdx === state.beamedSpaceIdx) {
           renderM4LWaveform();
         }
+        refreshLiveConvolverIR();
       }
 
       setValue(def);
@@ -699,9 +928,35 @@
   // Capture Trigger
   captureBtn.addEventListener('click', playDemoSweep);
 
-  // Audition Pads
+  // Audition Pads + Custom File Loaders
   document.querySelectorAll('.audition-btn').forEach((btn) => {
     btn.addEventListener('click', () => playAudition(btn.dataset.stim));
+  });
+
+  customSourceInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) loadCustomSourceFile(file);
+    e.target.value = '';
+  });
+
+  swapSourceBtn.addEventListener('click', () => customSourceInput.click());
+
+  stopAudioBtn.addEventListener('click', stopActivePlayback);
+
+  loopToggleBtn.addEventListener('click', () => {
+    state.loopCustom = !state.loopCustom;
+    loopToggleBtn.classList.toggle('active', state.loopCustom);
+    loopToggleBtn.textContent = state.loopCustom ? 'LOOP: ON' : 'LOOP: OFF';
+    if (activePlayback && state.activeStimulus === 'custom') {
+      activePlayback.src.loop = state.loopCustom;
+    }
+  });
+
+  importIrBtn.addEventListener('click', () => importIrInput.click());
+  importIrInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) loadCustomIRFile(file);
+    e.target.value = '';
   });
 
   // Beam to Ableton Interactive Transfer
@@ -726,12 +981,13 @@
     }, 520);
   });
 
-  // M4L Strip Interactive Controls
+  // M4L Strip Interactive Controls (live-wired to active playback!)
   const m4lMix = document.getElementById('m4lMix');
   const m4lMixVal = document.getElementById('m4lMixVal');
   m4lMix.addEventListener('input', () => {
     state.m4l.mix = parseInt(m4lMix.value, 10);
     m4lMixVal.textContent = `${state.m4l.mix}%`;
+    updateLiveMixAndFilter();
   });
 
   const m4lDamp = document.getElementById('m4lDamp');
@@ -741,6 +997,7 @@
     m4lDampVal.textContent = state.m4l.hiDamp >= 1000
       ? `${(state.m4l.hiDamp / 1000).toFixed(1)}k`
       : `${state.m4l.hiDamp}Hz`;
+    updateLiveMixAndFilter();
   });
 
   const m4lMonoBtn = document.getElementById('m4lMonoBtn');
@@ -748,6 +1005,7 @@
     state.m4l.monoCheck = !state.m4l.monoCheck;
     m4lMonoBtn.classList.toggle('on', state.m4l.monoCheck);
     m4lMonoBtn.textContent = state.m4l.monoCheck ? 'MONO ON' : 'MONO CHK';
+    refreshLiveConvolverIR();
     showToast(state.m4l.monoCheck ? 'M4L Mono Check enabled' : 'M4L Stereo Width active');
   });
 

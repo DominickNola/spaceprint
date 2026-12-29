@@ -366,14 +366,45 @@ a {
 }
 
 .sidebar-footer {
-  padding: 13px 18px;
+  padding: 10px 14px;
   border-top: 1px solid var(--border);
+}
+
+.sidebar-import-btn {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--border-dark);
+  background: var(--bg-elevated);
+  color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+}
+
+.sidebar-import-btn:hover {
+  border-color: var(--orange);
+  color: var(--orange-deep);
+  background: #fdf5f0;
+}
+
+.space-thumb-custom {
+  width: 54px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: linear-gradient(135deg, #f8f8f4, #e3e2da);
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--orange);
+  flex-shrink: 0;
 }
 
 /* Center Acoustic Scope */
@@ -686,14 +717,21 @@ a {
 }
 
 /* Headphone Audition Pads */
+.audition-cluster {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
 .audition-pads {
   display: flex;
-  gap: 9px;
+  gap: 8px;
 }
 
 .audition-btn {
-  width: 66px;
-  height: 60px;
+  width: 64px;
+  height: 56px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-dark);
   background: var(--bg-elevated);
@@ -703,13 +741,32 @@ a {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+  padding: 4px;
   font-family: var(--font-mono);
-  font-size: 0.67rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
   transition: border-color 0.12s ease, transform 0.1s ease, background 0.12s ease;
+}
+
+.audition-btn.custom-pad {
+  width: 76px;
+  border-style: dashed;
+}
+
+.audition-btn.custom-pad.loaded {
+  border-style: solid;
+  border-color: var(--teal);
+  color: var(--teal-ink);
+}
+
+.audition-btn span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .audition-btn:hover {
@@ -721,6 +778,35 @@ a {
   border-color: var(--orange);
   background: #fdf2ec;
   color: var(--orange-deep);
+}
+
+.audition-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.mini-pill-btn {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-dark);
+  background: var(--bg-elevated);
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+}
+
+.mini-pill-btn.active {
+  background: var(--teal-bg);
+  border-color: var(--teal);
+  color: var(--teal-ink);
+}
+
+.mini-pill-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
 }
 
 /* Toast Notification */
